@@ -60,6 +60,34 @@ public record PhaseState(int floorY, long endTick, int level) {
 		return s != null && s.active(e.level().getGameTime()) && pos.getY() >= s.floorY();
 	}
 
+	/** D295: ticks sneak has been held during Spirit Walk, -1 when not held. Server only, not saved or synced. */
+	public static final AttachmentType<Integer> SNEAK_HELD = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(ImmortalCultivation.NAMESPACE, "phase_sneak"), b -> b.initializer(() -> -1));
+
+	/**
+	 * D295: while phasing, sneak lowers the floor by one block on the press, then one more every 300 ms while held. Server
+	 * only (the floor syncs to the client, so it never rises back on the client). Never sinks through unbreakable blocks
+	 * (bedrock: the world bottom, the Purgatory box).
+	 */
+	public static void sink(Player p) {
+		PhaseState s = p.getAttached(ATTACHMENT);
+		if (s == null || !s.active(p.level().getGameTime()) || !p.isShiftKeyDown()) {
+			p.removeAttached(SNEAK_HELD);
+			return;
+		}
+		int held = p.getAttachedOrElse(SNEAK_HELD, -1) + 1;
+		p.setAttached(SNEAK_HELD, held);
+		if (!TechniqueRules.phaseSinkStep(held)) {
+			return;
+		}
+		int next = s.floorY() - 1;
+		BlockPos below = new BlockPos(p.getBlockX(), next, p.getBlockZ());
+		if (next <= p.level().getMinY() || p.level().getBlockState(below).getDestroySpeed(p.level(), below) < 0) {
+			return;
+		}
+		p.setAttached(ATTACHMENT, new PhaseState(next, s.endTick(), s.level()));
+	}
+
 	/** New floor when the feet are at feetY: only ever lowers, never rises. */
 	public static int lowerFloor(int floorY, double feetY) {
 		return Math.min(floorY, Mth.floor(feetY));

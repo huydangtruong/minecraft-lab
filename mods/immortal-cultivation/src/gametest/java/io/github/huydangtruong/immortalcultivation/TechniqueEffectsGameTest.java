@@ -479,6 +479,45 @@ public class TechniqueEffectsGameTest {
 	}
 
 	@GameTest(maxTicks = 100)
+	public void phaseWalkSneakSinksTheFloor(GameTestHelper c) {
+		enable(c, true);
+		for (int y = 0; y <= 4; y++) {
+			c.setBlock(3, y, 4, y == 0 ? Blocks.BEDROCK : Blocks.STONE);
+		}
+		ServerPlayer p = c.makeMockServerPlayerInLevel();
+		GameTestKit.place(c, p, 3.5, 5, 4.5, 0f, 0f);
+		TechniqueCasts.cast(p, Technique.PHASE, 1, 1f);
+		int start = p.getAttached(PhaseState.ATTACHMENT).floorY();
+		// D295: one press = one block down (the mock does not run Player.tick, so call what it does)
+		p.setShiftKeyDown(true);
+		PhaseState.sink(p);
+		c.assertTrue(p.getAttached(PhaseState.ATTACHMENT).floorY() == start - 1, "press sinks one block");
+		// held: one more every 6 ticks (300 ms)
+		for (int i = 1; i < TechniqueRules.PHASE_SINK_TICKS; i++) {
+			PhaseState.sink(p);
+		}
+		c.assertTrue(p.getAttached(PhaseState.ATTACHMENT).floorY() == start - 1, "no extra block before 300 ms");
+		PhaseState.sink(p);
+		c.assertTrue(p.getAttached(PhaseState.ATTACHMENT).floorY() == start - 2, "300 ms held sinks another block");
+		// let go and press again: one block at once
+		p.setShiftKeyDown(false);
+		PhaseState.sink(p);
+		p.setShiftKeyDown(true);
+		PhaseState.sink(p);
+		c.assertTrue(p.getAttached(PhaseState.ATTACHMENT).floorY() == start - 3, "a new press sinks at once");
+		// never through bedrock (relative y 0)
+		for (int i = 0; i < 60; i++) {
+			PhaseState.sink(p);
+		}
+		int bedrockTop = c.absolutePos(new BlockPos(0, 1, 0)).getY();
+		c.assertTrue(p.getAttached(PhaseState.ATTACHMENT).floorY() == bedrockTop,
+			"stops on the bedrock, floor " + p.getAttached(PhaseState.ATTACHMENT).floorY() + " expected " + bedrockTop);
+		p.setShiftKeyDown(false);
+		TechniqueCasts.endPhase(p);
+		c.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
 	public void phaseWalkDurationFollowsTheLevel(GameTestHelper c) {
 		enable(c, true);
 		ServerPlayer p = c.makeMockServerPlayerInLevel();

@@ -233,4 +233,13 @@ class TechniqueRulesTest {
 		assertEquals(150, TechniqueRules.leapBlocks(1, 1f));
 		assertEquals(2500, TechniqueRules.leapBlocks(20, 2f));
 	}
+
+	@org.junit.jupiter.api.Test
+	void phaseSinkStepsEvery300ms() { // D295
+		org.junit.jupiter.api.Assertions.assertTrue(TechniqueRules.phaseSinkStep(0));
+		org.junit.jupiter.api.Assertions.assertFalse(TechniqueRules.phaseSinkStep(5));
+		org.junit.jupiter.api.Assertions.assertTrue(TechniqueRules.phaseSinkStep(6));
+		org.junit.jupiter.api.Assertions.assertTrue(TechniqueRules.phaseSinkStep(12));
+		org.junit.jupiter.api.Assertions.assertFalse(TechniqueRules.phaseSinkStep(-1));
+	}
 }
