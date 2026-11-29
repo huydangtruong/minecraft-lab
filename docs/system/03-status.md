@@ -64,6 +64,7 @@ Release steps: [workflow/release.md](../workflow/release.md). Release **only whe
 
 ## In flight
 
+- Branch `feat/P-088-sort-button` (no worktree, not pushed, not merged): D293 health bar 4 px taller with "current / max" text; D294 Sort buttons (chest/barrel/shulker/hopper + inventory, runes by group → type → level); D295 Spirit Walk sneak sinks the floor 1 block, every 300 ms held. JUnit, area game tests (sort, technique_effects) and the full client suite green; not tried in a real game. Next: Huy says merge/release.
 - 0.49.1 released 2026-11-28 (P-087, D289-D292). Branch `feat/P-087-old-rune-look` merged into main. Known flaky: `purgatory ... a_seal_pillar_room_opens_when_the_pillar_breaks` ("one pillar: 0") fails now and then with the other tests, always passes alone; cause not found yet.
 - 0.49.0 released 2026-11-28 (P-085, P-086, D283-D288). Branch `feat/P-086-god-slayer-power` (contains P-085) merged into main.
 - 0.48.0 released 2026-11-28 (P-084, D275-D282). Branch `feat/P-084-match-summon-kill-warp-rename` merged into main.
