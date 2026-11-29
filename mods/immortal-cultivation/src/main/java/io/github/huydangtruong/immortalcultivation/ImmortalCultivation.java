@@ -109,6 +109,8 @@ public class ImmortalCultivation implements ModInitializer {
 		io.github.huydangtruong.immortalcultivation.danger.Danger.init(); // P-054: danger level
 		io.github.huydangtruong.immortalcultivation.danger.DangerMobs.init();
 		io.github.huydangtruong.immortalcultivation.rune.Runes.init(); // D241-D242: runes and the Rune Forge
+		io.github.huydangtruong.immortalcultivation.food.GoldenFood.init(); // D299-D300: golden steak and mutton
+		io.github.huydangtruong.immortalcultivation.sanctuary.SanctuaryStar.init(); // D301: Sanctuary Star
 		io.github.huydangtruong.immortalcultivation.purgatory.Purgatory.register(); // D234-D240: Purgatory
 		GameRuleEvents.changeCallback(ENABLED).register((Boolean value, MinecraftServer server) -> {
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {

@@ -43,6 +43,7 @@ public class ImmortalCultivationClient implements ClientModInitializer {
 		ClientSeism.register(); // Seism camera shake (P-056)
 		ClientPurgatory.register(); // D234-D238
 		RuneClient.register(); // D241-D242: Rune Forge screen, rune tooltips
+		MenuScreens.register(io.github.huydangtruong.immortalcultivation.sanctuary.SanctuaryMenu.TYPE, SanctuaryScreen::new); // D301
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientGrasp.reset(); // B5: nothing of the old world survives into the next one
 			GodSlayerWarningHud.reset();

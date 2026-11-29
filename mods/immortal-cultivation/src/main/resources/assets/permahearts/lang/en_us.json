@@ -176,5 +176,8 @@
   "enchantment.permahearts.throw_power": "Throw Power",
   "block.permahearts.rune_forge": "Rune Forge",
   "key.permahearts.purgatory_leave": "Stop watching the Purgatory",
-  "key.category.permahearts.purgatory": "\u00a7cPurgatory"
+  "key.category.permahearts.purgatory": "\u00a7cPurgatory",
+  "item.permahearts.golden_steak": "Golden Steak",
+  "item.permahearts.golden_mutton": "Golden Mutton",
+  "block.permahearts.sanctuary_star": "Sanctuary Star"
 }

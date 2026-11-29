@@ -65,6 +65,7 @@ Release steps: [workflow/release.md](../workflow/release.md). Release **only whe
 
 ## In flight
 
+- **Branch `feat/P-090-golden-food-star`** (pushed, not merged, not released): D298 Illusion farmer tills field gaps and sows the crop around; D299 Golden Steak / Golden Mutton and saturation cap 50; D300 master farmer golden trade; D301 Sanctuary Star. Tests: `FarmRulesTest`, `SanctuaryRulesTest`, game tests `'*:illusion*'`, `'*:golden_food*'`, `'*:sanctuary*'` green. Next: Huy plays it, then merge + release.
 - 0.50.0 released 2026-11-30 (P-088, D293-D296). Branch `feat/P-088-sort-button` merged into main.
 - 0.49.1 released 2026-11-28 (P-087, D289-D292). Branch `feat/P-087-old-rune-look` merged into main. Known flaky: `purgatory ... a_seal_pillar_room_opens_when_the_pillar_breaks` ("one pillar: 0") fails now and then with the other tests, always passes alone; cause not found yet.
 - 0.49.0 released 2026-11-28 (P-085, P-086, D283-D288). Branch `feat/P-086-god-slayer-power` (contains P-085) merged into main.

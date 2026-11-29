@@ -49,7 +49,12 @@
 		"RepairRecipeGuardMixin",
 		"ServerPlayerHurtMixin",
 		"ThrownSplashPotionMixin",
-		"WitchThrowMixin"
+		"WitchThrowMixin",
+		"FoodSaturationCapMixin",
+		"FarmerGoldenTradeMixin",
+		"SanctuarySpawnMixin",
+		"SanctuaryPatrolMixin",
+		"SanctuaryPhantomMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

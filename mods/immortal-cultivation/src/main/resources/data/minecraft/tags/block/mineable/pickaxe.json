@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "permahearts:rune_forge"
+    "permahearts:rune_forge",
+    "permahearts:sanctuary_star"
   ]
 }
