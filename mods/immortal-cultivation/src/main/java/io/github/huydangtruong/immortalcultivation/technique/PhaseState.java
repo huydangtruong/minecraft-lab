@@ -60,12 +60,16 @@ public record PhaseState(int floorY, long endTick, int level) {
 		return s != null && s.active(e.level().getGameTime()) && pos.getY() >= s.floorY();
 	}
 
-	/** D295: ticks sneak has been held during Spirit Walk, -1 when not held. Server only, not saved or synced. */
-	public static final AttachmentType<Integer> SNEAK_HELD = AttachmentRegistry.create(
-		Identifier.fromNamespaceAndPath(ImmortalCultivation.NAMESPACE, "phase_sneak"), b -> b.initializer(() -> -1));
+	/** D295: ticks sneak has been held (0 = the press) and the held tick of the next block down. */
+	public record SinkClock(int held, int next) {}
+
+	/** D295: the sink clock while sneak is held during Spirit Walk. Server only, not saved or synced. */
+	public static final AttachmentType<SinkClock> SNEAK_HELD = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(ImmortalCultivation.NAMESPACE, "phase_sneak"));
 
 	/**
-	 * D295: while phasing, sneak lowers the floor by one block on the press, then one more every 300 ms while held. Server
+	 * D295: while phasing, sneak lowers the floor by one block on the press, then one more every 300 ms while held, faster
+	 * and faster down to every 100 ms after 5 s (TechniqueRules.phaseSinkInterval). Server
 	 * only (the floor syncs to the client, so it never rises back on the client). Never sinks through unbreakable blocks
 	 * (bedrock: the world bottom, the Purgatory box).
 	 */
@@ -75,11 +79,13 @@ public record PhaseState(int floorY, long endTick, int level) {
 			p.removeAttached(SNEAK_HELD);
 			return;
 		}
-		int held = p.getAttachedOrElse(SNEAK_HELD, -1) + 1;
-		p.setAttached(SNEAK_HELD, held);
-		if (!TechniqueRules.phaseSinkStep(held)) {
+		SinkClock clock = p.getAttached(SNEAK_HELD);
+		int held = clock == null ? 0 : clock.held() + 1;
+		if (clock != null && held < clock.next()) {
+			p.setAttached(SNEAK_HELD, new SinkClock(held, clock.next()));
 			return;
 		}
+		p.setAttached(SNEAK_HELD, new SinkClock(held, held + TechniqueRules.phaseSinkInterval(held)));
 		int next = s.floorY() - 1;
 		BlockPos below = new BlockPos(p.getBlockX(), next, p.getBlockZ());
 		if (next <= p.level().getMinY() || p.level().getBlockState(below).getDestroySpeed(p.level(), below) < 0) {

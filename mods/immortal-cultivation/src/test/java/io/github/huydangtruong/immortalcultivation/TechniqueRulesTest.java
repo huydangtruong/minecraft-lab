@@ -235,11 +235,13 @@ class TechniqueRulesTest {
 	}
 
 	@org.junit.jupiter.api.Test
-	void phaseSinkStepsEvery300ms() { // D295
-		org.junit.jupiter.api.Assertions.assertTrue(TechniqueRules.phaseSinkStep(0));
-		org.junit.jupiter.api.Assertions.assertFalse(TechniqueRules.phaseSinkStep(5));
-		org.junit.jupiter.api.Assertions.assertTrue(TechniqueRules.phaseSinkStep(6));
-		org.junit.jupiter.api.Assertions.assertTrue(TechniqueRules.phaseSinkStep(12));
-		org.junit.jupiter.api.Assertions.assertFalse(TechniqueRules.phaseSinkStep(-1));
+	void phaseSinkSpeedsUpTo100msAfter5s() { // D295
+		org.junit.jupiter.api.Assertions.assertEquals(6, TechniqueRules.phaseSinkInterval(0));
+		org.junit.jupiter.api.Assertions.assertEquals(4, TechniqueRules.phaseSinkInterval(50));
+		org.junit.jupiter.api.Assertions.assertEquals(2, TechniqueRules.phaseSinkInterval(100));
+		org.junit.jupiter.api.Assertions.assertEquals(2, TechniqueRules.phaseSinkInterval(400));
+		for (int t = 1; t <= 100; t++) {
+			org.junit.jupiter.api.Assertions.assertTrue(TechniqueRules.phaseSinkInterval(t) <= TechniqueRules.phaseSinkInterval(t - 1));
+		}
 	}
 }

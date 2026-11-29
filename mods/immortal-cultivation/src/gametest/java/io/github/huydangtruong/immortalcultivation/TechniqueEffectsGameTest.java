@@ -512,6 +512,13 @@ public class TechniqueEffectsGameTest {
 		int bedrockTop = c.absolutePos(new BlockPos(0, 1, 0)).getY();
 		c.assertTrue(p.getAttached(PhaseState.ATTACHMENT).floorY() == bedrockTop,
 			"stops on the bedrock, floor " + p.getAttached(PhaseState.ATTACHMENT).floorY() + " expected " + bedrockTop);
+		// held 5 s: one block every 2 ticks (100 ms); the clock keeps running while the bedrock blocks the floor
+		for (int i = 0; i < TechniqueRules.PHASE_SINK_RAMP_TICKS + 10; i++) {
+			PhaseState.sink(p);
+		}
+		PhaseState.SinkClock clock = p.getAttached(PhaseState.SNEAK_HELD);
+		c.assertTrue(clock != null && clock.next() - clock.held() <= TechniqueRules.PHASE_SINK_FASTEST_TICKS,
+			"after 5 s the next block is at most 2 ticks away, clock " + clock);
 		p.setShiftKeyDown(false);
 		TechniqueCasts.endPhase(p);
 		c.succeed();

@@ -220,12 +220,17 @@ public final class TechniqueRules {
 		return 10 + (Math.max(1, Math.min(MAX_LEVEL, level)) - 1);
 	}
 
-	/** D295: holding sneak in Spirit Walk lowers the floor one block every this many ticks (300 ms). */
+	/** D295: holding sneak in Spirit Walk lowers the floor one block every 6 ticks (300 ms) at first ... */
 	public static final int PHASE_SINK_TICKS = 6;
+	/** ... speeding up evenly to one block every 2 ticks (100 ms) ... */
+	public static final int PHASE_SINK_FASTEST_TICKS = 2;
+	/** ... reached after 5 s of holding. */
+	public static final int PHASE_SINK_RAMP_TICKS = 100;
 
-	/** D295: whether the floor sinks one block on this tick of holding sneak (0 = the tick it was pressed). */
-	public static boolean phaseSinkStep(int heldTicks) {
-		return heldTicks >= 0 && heldTicks % PHASE_SINK_TICKS == 0;
+	/** D295: ticks until the next block down, when sneak has been held for heldTicks: 6 at the press, 2 from 5 s on. */
+	public static int phaseSinkInterval(int heldTicks) {
+		double t = Math.max(0, Math.min(1, heldTicks / (double) PHASE_SINK_RAMP_TICKS));
+		return (int) Math.round(PHASE_SINK_TICKS - (PHASE_SINK_TICKS - PHASE_SINK_FASTEST_TICKS) * t);
 	}
 
 	/** How far a phasing player sees through blocks (D51, D129, D169): 24 blocks at level 1 up to 96 at level 20, whole blocks. */
