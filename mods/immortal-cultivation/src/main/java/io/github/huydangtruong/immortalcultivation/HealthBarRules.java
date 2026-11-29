@@ -14,6 +14,16 @@ public final class HealthBarRules {
 	public static final int BAR_HEIGHT = 9; // D293: 2 px taller than before, room for the small "current / max" text
 	/** D293: the health text is drawn at half size (font 8 px -> 4 px). */
 	public static final float TEXT_SCALE = 0.5f;
+	/** D297: text colours on the bar. */
+	public static final int TEXT_LIGHT = 0xFFFFFFFF;
+	public static final int TEXT_DARK = 0xFF1A1A1A;
+
+	/** D297: the text colour that contrasts with a bar colour: dark on light colours, white on dark ones (perceived brightness). */
+	public static int textColor(int argb) {
+		int r = (argb >> 16) & 0xFF, gr = (argb >> 8) & 0xFF, b = argb & 0xFF;
+		return 0.299 * r + 0.587 * gr + 0.114 * b > 150 ? TEXT_DARK : TEXT_LIGHT;
+	}
+
 	/** Pixels of the absorption strip, drawn along the top inside of the bar. */
 	public static final int ABSORPTION_ROWS = 2;
 	/** Bar colours (ARGB) per layer: the main colour of each heart sprite (tools/make_heart_sprites.py). */

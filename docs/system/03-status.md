@@ -59,7 +59,7 @@ A fresh agent reads, in order: this file → [AGENTS.md](../../AGENTS.md) → [w
 | 0.49.0 contains | P-085 Purgatory: boss room locked until every sealing room is done (D284), doors wait for a teammate behind (D283), 6 big 2x2 halls with 4 waves and 2 chests, 2 halls from floor 10 (D285). P-086 God Slayer: x1.3 per level (D286), 6 fireballs, 3-katana fan with blood, narrower longer flame +50%, eye beam on land +100% (D287), Lv 6 Blast: orange flash 1.5 s, radius 8, 50 damage, breaks blocks, 3 s red blindness (D288). Server game tests 325 green. Not playtested by hand (team doors need 2 real players) |
 | 0.49.1 contains | P-087: old runes show the glyph and number look everywhere (D289); Purgatory mobs of lava rooms resist fire (D290); Seal Pillar +6 health per floor (D291); runes x1.5 per level, gear tooltip names each rune ("Sharpness Rune IV"), louder Heaven Blast (D292). Not playtested by hand |
 | 0.50.0 contains | P-088: health bar 9 px with half-size "current / max" text (D293); Sort buttons in chests/barrels/shulkers/hoppers and the inventory, runes by group → type → level (D294); Spirit Walk: Shift sinks 1 block, held 300 ms → 100 ms per block over 5 s, never through bedrock (D295); Cosmic Warping never reaches a player in Purgatory (D296). Not playtested by hand |
-| On `main`, not released | Nothing |
+| On `main`, not released | D297 health text contrasts with the bar colour (P-089) |
 
 Release steps: [workflow/release.md](../workflow/release.md). Release **only when Huy says so**.
 
@@ -77,6 +77,7 @@ Release steps: [workflow/release.md](../workflow/release.md). Release **only whe
 
 ## Open, not scheduled
 
+- **Flaky client test:** `GolemClientTest` "the husk bleeds" failed once on 2026-11-30, passed on the rerun.
 - **Flaky game tests left:** `GodSlayerGameTest.huntFlow` ("the boss followed into the Nether", failed once in a full run on 2026-11-27, passes alone 2/2); `IllusionWorkGameTest.farmTakesSeedsFromTheChestAndPlantsEmptyFarmland` (the clone sometimes dies; failed 2 of 4 full runs during P-076). Golem guardian and Thunder pig were deflaked in P-076 R3. Grasp "not where it was seen" and "unloaded chunk comes when called" still fail now and then in full runs (pass alone, also on the P-076 base). A spawned zombie sometimes has 20.9 max health; P-077 pins it in the Lance and Seism helpers, `hostile_kill_gives_xp` may still see 21 XP.
 - **Client suite** had been red on main since D178/D180/D188 (stale expectations); fixed in P-076, now green.
 

@@ -70,4 +70,14 @@ class HealthBarRulesTest {
 		assertEquals(18, HealthBarRules.armorShift(60, 60, 0)); // 3 rows at spacing 9
 		assertEquals(18, HealthBarRules.armorShift(40, 60, 0)); // health above max still counts, as in vanilla
 	}
+
+	@Test
+	void textContrastsWithTheBar() { // D297
+		assertEquals(HealthBarRules.TEXT_LIGHT, HealthBarRules.textColor(HealthBarRules.layerColor(0))); // vanilla red
+		assertEquals(HealthBarRules.TEXT_LIGHT, HealthBarRules.textColor(HealthBarRules.layerColor(4))); // blue
+		assertEquals(HealthBarRules.TEXT_LIGHT, HealthBarRules.textColor(HealthBarRules.WITHER_COLOR));
+		assertEquals(HealthBarRules.TEXT_DARK, HealthBarRules.textColor(HealthBarRules.layerColor(1))); // orange
+		assertEquals(HealthBarRules.TEXT_DARK, HealthBarRules.textColor(HealthBarRules.layerColor(13))); // cyan
+		assertEquals(HealthBarRules.TEXT_DARK, HealthBarRules.textColor(HealthBarRules.FROZEN_COLOR));
+	}
 }

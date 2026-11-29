@@ -107,14 +107,29 @@ public final class LayeredHeartsHud {
 			r.fill(g, bx + 1, bx + 1 + gold, by + 1, by + 1 + HealthBarRules.ABSORPTION_ROWS, HealthBarRules.ABSORPTION_COLOR);
 		}
 		r.outline(g, 0xFF202020);
-		// D293: "current / max" centred in the bar, half-size font (8 -> 4 px tall).
+		// D293: "current / max" centred in the bar, half-size font (8 -> 4 px tall). D297: over the fill the text takes the
+		// colour that contrasts with it (dark on light bars, white on dark ones); over the empty dark part it stays white.
 		var font = Minecraft.getInstance().font;
 		String label = health + " / " + Mth.ceil(max);
+		int split = bx + 1 + filled;
+		int onFill = HealthBarRules.textColor(color);
+		label(g, font, label, bx + w / 2f, by + (h - 4) / 2f, bx, split, by, by + h, onFill);
+		label(g, font, label, bx + w / 2f, by + (h - 4) / 2f, split, bx + w, by, by + h, HealthBarRules.TEXT_LIGHT);
+	}
+
+	/** The health text clipped to [x0, x1): light text gets a shadow, dark text none. */
+	private static void label(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, String text, float cx, float top,
+		int x0, int x1, int y0, int y1, int color) {
+		if (x1 <= x0) {
+			return;
+		}
+		g.enableScissor(x0, y0, x1, y1);
 		g.pose().pushMatrix();
-		g.pose().translate(bx + w / 2f, by + (h - 4) / 2f);
+		g.pose().translate(cx, top);
 		g.pose().scale(HealthBarRules.TEXT_SCALE, HealthBarRules.TEXT_SCALE);
-		g.text(font, label, -font.width(label) / 2, 0, 0xFFFFFFFF, true);
+		g.text(font, text, -font.width(text) / 2, 0, color, color == HealthBarRules.TEXT_LIGHT);
 		g.pose().popMatrix();
+		g.disableScissor();
 	}
 
 	/** D204: the bar's rounded shape (corner radius 2 px): fills are clipped to it and the outline follows it. */
