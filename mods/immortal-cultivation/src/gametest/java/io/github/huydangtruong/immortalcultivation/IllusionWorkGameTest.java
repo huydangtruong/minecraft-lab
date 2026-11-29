@@ -101,7 +101,7 @@ public class IllusionWorkGameTest {
 		});
 	}
 
-	/** A field for the D84 tests: 3 empty farmland blocks, dirt and grass next to them and next to water, one ripe wheat. */
+	/** A field for the D84 tests: 3 empty farmland blocks, dirt and grass next to them (at most 2 farmland sides, D298) and next to water, one ripe wheat. */
 	private static void field(GameTestHelper c) {
 		c.setBlock(6, 0, 2, Blocks.FARMLAND);
 		c.setBlock(7, 0, 2, Blocks.FARMLAND);
@@ -110,7 +110,7 @@ public class IllusionWorkGameTest {
 		c.setBlock(5, 0, 2, Blocks.DIRT);
 		c.setBlock(7, 0, 3, Blocks.GRASS_BLOCK);
 		c.setBlock(4, 0, 2, Blocks.DIRT);
-		ripeWheat(c, 7, 4);
+		ripeWheat(c, 4, 4); // away from the grass at 7,3: a third farmland side would make it a gap to till (D298)
 	}
 
 	private static boolean field(GameTestHelper c, boolean planted) {
@@ -132,6 +132,41 @@ public class IllusionWorkGameTest {
 			c.assertTrue(field(c, true), "empty farmland planted, dirt and grass untouched" + dbg(a));
 			c.assertTrue(count(chest, s -> s.is(Items.WHEAT)) >= 1, "the ripe wheat is in the chest" + dbg(a));
 			c.assertTrue(count(chest, s -> s.is(Items.WHEAT_SEEDS)) >= 5 && a.carry().isEmpty(), "leftover seeds delivered, was " + count(chest, s -> s.is(Items.WHEAT_SEEDS)) + dbg(a));
+			GameTestKit.drop(c, p);
+		});
+	}
+
+	/**
+	 * D298: dirt with farmland on 4 sides and grass with farmland on 3 are gaps: the clone tills them and plants the crop most
+	 * common around each (carrots around the dirt, potatoes around the grass), though it carries wheat seeds too.
+	 */
+	@GameTest(maxTicks = 1200, padding = 24)
+	public void farmTillsAGapWithThreeFarmlandSidesAndPlantsTheCropAroundIt(GameTestHelper c) {
+		ServerPlayer p = owner(c, new ItemStack(Items.IRON_HOE));
+		chest(c, 1, 1, 6);
+		c.setBlock(3, 0, 3, Blocks.DIRT); // 4 farmland sides: carrots on three of them, wheat on one
+		int[][] carrots = {{2, 3}, {4, 3}, {3, 4}};
+		for (int[] f : carrots) {
+			c.setBlock(f[0], 0, f[1], Blocks.FARMLAND);
+			c.setBlock(f[0], 1, f[1], Blocks.CARROTS);
+		}
+		c.setBlock(3, 0, 2, Blocks.FARMLAND);
+		c.setBlock(3, 1, 2, Blocks.WHEAT);
+		c.setBlock(6, 0, 1, Blocks.GRASS_BLOCK); // 3 farmland sides with potatoes, stone on the 4th (x=6, z=0 is floor)
+		int[][] potatoes = {{5, 1}, {7, 1}, {6, 2}};
+		for (int[] f : potatoes) {
+			c.setBlock(f[0], 0, f[1], Blocks.FARMLAND);
+			c.setBlock(f[0], 1, f[1], Blocks.POTATOES);
+		}
+		Illusion a = castOne(c, p);
+		a.carry().add(new ItemStack(Items.WHEAT_SEEDS, 10));
+		a.carry().add(new ItemStack(Items.CARROT, 4));
+		a.carry().add(new ItemStack(Items.POTATO, 4));
+		c.succeedWhen(() -> {
+			c.assertTrue(c.getBlockState(new BlockPos(3, 1, 3)).is(Blocks.CARROTS), "the dirt gap is farmland with carrots, has "
+				+ c.getBlockState(new BlockPos(3, 0, 3)) + " / " + c.getBlockState(new BlockPos(3, 1, 3)) + dbg(a));
+			c.assertTrue(c.getBlockState(new BlockPos(6, 1, 1)).is(Blocks.POTATOES), "the grass gap is farmland with potatoes, has "
+				+ c.getBlockState(new BlockPos(6, 0, 1)) + " / " + c.getBlockState(new BlockPos(6, 1, 1)) + dbg(a));
 			GameTestKit.drop(c, p);
 		});
 	}

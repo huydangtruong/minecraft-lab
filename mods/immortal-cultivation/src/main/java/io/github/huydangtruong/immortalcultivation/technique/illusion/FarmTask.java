@@ -1,8 +1,10 @@
 package io.github.huydangtruong.immortalcultivation.technique.illusion;
 
 import io.github.huydangtruong.immortalcultivation.technique.Illusion;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,8 +21,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * FARM: harvests ripe crops, replants at once, then plants the seeds it carries (or takes from a chest nearby, D120) on farmland that already exists and is empty.
- * It never makes new farmland (D84): no planting of dirt or grass. When all farmland is planted and nothing is ripe it has no work,
+ * FARM: harvests ripe crops, replants at once, then plants the seeds it carries (or takes from a chest nearby, D120) on farmland that already exists and is empty,
+ * preferring the crop most common around that farmland (D298). It makes no new fields (D84); the one exception is a gap: dirt or grass with farmland on 3 or 4
+ * sides is tilled with the hoe (and planted at once when it has seeds, D298). When all farmland is planted and nothing is ripe it has no work,
  * so the WorkGoal delivers what it carries (chest, or dropped on the ground). The crops are broken like a player would (normal drops); the work counts as the clone's, so no vanilla XP and no tool wear; the owner gets 1 vanilla XP per ripe crop (D140).
  */
 final class FarmTask implements WorkTask {
@@ -31,7 +34,7 @@ final class FarmTask implements WorkTask {
 	private boolean had;
 
 	/** What the target is: a ripe crop, empty farmland, or the chest that holds seeds (D120). */
-	private enum Mode { HARVEST, PLANT, FETCH }
+	private enum Mode { HARVEST, PLANT, TILL, FETCH }
 
 	@Override
 	public boolean tick(WorkGoal g, ServerLevel sl) {
@@ -59,6 +62,7 @@ final class FarmTask implements WorkTask {
 		a.getLookControl().setLookAt(at.x, at.y, at.z);
 		switch (mode) {
 			case PLANT -> plant(g, sl, a, target);
+			case TILL -> till(g, sl, a, target);
 			case FETCH -> fetchSeeds(g, sl, a);
 			default -> harvest(g, sl, a, target);
 		}
@@ -71,6 +75,7 @@ final class FarmTask implements WorkTask {
 		double bd = Double.MAX_VALUE;
 		boolean seeds = hasSeeds(a);
 		BlockPos bestPlant = null;
+		Mode soilMode = Mode.PLANT;
 		double bt = Double.MAX_VALUE;
 		boolean emptySoil = false;
 		for (BlockPos p : WorkTask.cells(g, sl, 3, 6)) {
@@ -83,10 +88,15 @@ final class FarmTask implements WorkTask {
 				if (seeds) {
 					bt = d;
 					bestPlant = p.immutable();
+					soilMode = Mode.PLANT;
 				}
+			} else if (d < bt && canTill(sl, p) && !g.isSkipped(p)) { // D298: a gap in the field, with or without seeds
+				bt = d;
+				bestPlant = p.immutable();
+				soilMode = Mode.TILL;
 			}
 		}
-		mode = best != null ? Mode.HARVEST : Mode.PLANT;
+		mode = best != null ? Mode.HARVEST : soilMode;
 		target = best != null ? best : bestPlant;
 		if (target == null && emptySoil && !seeds) { // D120: empty farmland and no seeds in hand: fetch some from a chest nearby
 			Container ch = g.chest(sl);
@@ -101,6 +111,7 @@ final class FarmTask implements WorkTask {
 	private boolean stillValid(WorkGoal g, ServerLevel sl, Illusion a) {
 		return switch (mode) {
 			case PLANT -> canPlant(sl, target);
+			case TILL -> canTill(sl, target);
 			case FETCH -> {
 				Container ch = g.chest(sl);
 				yield !hasSeeds(a) && ch != null && target.equals(g.chestPos()) && IllusionCarry.countIn(ch, FarmTask::isSeed) > 0;
@@ -153,6 +164,17 @@ final class FarmTask implements WorkTask {
 			return Items.BEETROOT_SEEDS;
 		}
 		return b == Blocks.NETHER_WART ? Items.NETHER_WART : Items.AIR;
+	}
+
+	/** The seed that grows into this block, stems (attached or not) included; AIR for anything else. */
+	private static Item plantedSeedOf(Block b) {
+		if (b == Blocks.MELON_STEM || b == Blocks.ATTACHED_MELON_STEM) {
+			return Items.MELON_SEEDS;
+		}
+		if (b == Blocks.PUMPKIN_STEM || b == Blocks.ATTACHED_PUMPKIN_STEM) {
+			return Items.PUMPKIN_SEEDS;
+		}
+		return seedOf(b);
 	}
 
 	private static Block cropOf(ItemStack seed) {
@@ -227,14 +249,60 @@ final class FarmTask implements WorkTask {
 		return sl.getBlockState(p).getBlock() == Blocks.FARMLAND && sl.getBlockState(p.above()).isAir();
 	}
 
+	/** D298: dirt or grass with air on top and farmland on at least 3 of its 4 sides: a gap in the field. */
+	private static boolean canTill(ServerLevel sl, BlockPos p) {
+		BlockState st = sl.getBlockState(p);
+		if (!(st.is(Blocks.DIRT) || st.is(Blocks.GRASS_BLOCK)) || !sl.getBlockState(p.above()).isAir()) {
+			return false;
+		}
+		int sides = 0;
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			if (sl.getBlockState(p.relative(d)).is(Blocks.FARMLAND)) {
+				sides++;
+			}
+		}
+		return FarmRules.tills(sides);
+	}
+
+	/** D298: tills the gap with the hoe, then plants it at once when the clone has seeds. */
+	private void till(WorkGoal g, ServerLevel sl, Illusion a, BlockPos pos) {
+		sl.setBlock(pos, Blocks.FARMLAND.defaultBlockState(), 11);
+		sl.playSound(null, pos, SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 1f, 1f);
+		a.swingForAttack(InteractionHand.MAIN_HAND);
+		g.acted(0);
+		if (hasSeeds(a)) {
+			sow(sl, a, pos);
+		}
+	}
+
 	private void plant(WorkGoal g, ServerLevel sl, Illusion a, BlockPos pos) {
-		ItemStack seed = a.carry().take(s -> cropOf(s) != null, 1);
+		if (sow(sl, a, pos)) {
+			a.swingForAttack(InteractionHand.MAIN_HAND);
+			g.acted(0);
+		}
+	}
+
+	/** Puts one seed on the farmland at pos: the crop most common in the 8 cells around it that the clone has (D298), else any. */
+	private static boolean sow(ServerLevel sl, Illusion a, BlockPos pos) {
+		List<Item> around = new ArrayList<>();
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				if (dx != 0 || dz != 0) {
+					Item s = plantedSeedOf(sl.getBlockState(pos.offset(dx, 1, dz)).getBlock());
+					around.add(s == Items.AIR ? null : s);
+				}
+			}
+		}
+		Item want = FarmRules.preferred(around, item -> a.carry().count(s -> s.is(item)) > 0);
+		ItemStack seed = want != null ? a.carry().take(s -> s.is(want), 1) : ItemStack.EMPTY;
 		if (seed.isEmpty()) {
-			return;
+			seed = a.carry().take(s -> cropOf(s) != null, 1);
+		}
+		if (seed.isEmpty()) {
+			return false;
 		}
 		sl.setBlock(pos.above(), cropOf(seed).defaultBlockState(), 3);
 		io.github.huydangtruong.immortalcultivation.passive.CropGrowth.planted(sl, pos.above(), a.owner()); // P-058
-		a.swingForAttack(InteractionHand.MAIN_HAND);
-		g.acted(0);
+		return true;
 	}
 }
