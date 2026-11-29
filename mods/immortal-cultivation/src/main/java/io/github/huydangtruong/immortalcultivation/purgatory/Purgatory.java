@@ -179,6 +179,12 @@ public final class Purgatory {
 		return r != null && r.alive(key(p));
 	}
 
+	/** D296: in a Purgatory run (fighting or out and waiting), watching one, or anywhere in the Purgatory dimension. */
+	public static boolean involved(ServerPlayer p) {
+		PurgatorySavedData d = data(p.level().getServer());
+		return p.level().dimension() == DIMENSION || d.runOf(key(p)) != null || d.watching.containsKey(key(p));
+	}
+
 	private static String key(Player p) {
 		return p.getUUID().toString();
 	}

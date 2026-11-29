@@ -169,6 +169,26 @@ public class WarpGameTest {
 	}
 
 	@GameTest(maxTicks = 40)
+	public void noWarpToAPlayerInPurgatory(GameTestHelper c) { // D296
+		ServerPlayer p = warper(c, 9.5, 9.5);
+		ServerPlayer q = GameTestKit.survivor(c);
+		GameTestKit.place(c, q, 2.5, 1, 3.5, 0f, 0f);
+		// the test server has no extra dimensions: mark q as watching a floor, which counts as being in Purgatory
+		var watching = io.github.huydangtruong.immortalcultivation.purgatory.Purgatory.data(c.getLevel().getServer()).watching;
+		watching.put(q.getUUID().toString(), -1);
+		c.assertTrue(io.github.huydangtruong.immortalcultivation.purgatory.Purgatory.involved(q), "q counts as in Purgatory");
+		Vec3 before = p.position();
+		String error = Warp.warpToPlayer(p, q.getUUID());
+		c.assertTrue(error != null && p.level() == c.getLevel() && p.position().equals(before), "refused, got: " + error);
+		c.assertTrue(Warp.menu(p).players().stream().noneMatch(r -> r.id().equals(q.getUUID().toString())), "not listed in the menu");
+		watching.remove(q.getUUID().toString());
+		c.assertTrue(Warp.warpToPlayer(p, q.getUUID()) == null, "back outside, the warp works");
+		GameTestKit.drop(c, q);
+		cleanUp(c, p);
+		c.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
 	public void aPlayerWithoutTheTechniqueCannotWarp(GameTestHelper c) {
 		ServerPlayer p = warper(c, 9.5, 9.5);
 		PortalRecord rec = portalAt(c, p, 2.5, 2.5);

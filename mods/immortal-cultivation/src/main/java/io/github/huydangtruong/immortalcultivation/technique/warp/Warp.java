@@ -295,7 +295,7 @@ public final class Warp {
 			return error;
 		}
 		ServerLevel target = server.getLevel(dimensionKey(rec.dimension()));
-		if (target == null) {
+		if (target == null || target.dimension() == io.github.huydangtruong.immortalcultivation.purgatory.Purgatory.DIMENSION) {
 			return "That dimension is not available";
 		}
 		return go(p, target, new Vec3(rec.x(), rec.y(), rec.z()), rec.yaw());
@@ -311,11 +311,19 @@ public final class Warp {
 		if (other == null || other == p || !other.isAlive()) {
 			return "That player is not online";
 		}
+		if (inPurgatory(other)) {
+			return "That player is in Purgatory"; // D296: no way into a Purgatory box from outside
+		}
 		error = cooldownError(p);
 		if (error != null) {
 			return error;
 		}
 		return go(p, other.level(), other.position(), other.getYRot());
+	}
+
+	/** D296: true while the player is in Purgatory (fighting, waiting or watching). */
+	static boolean inPurgatory(ServerPlayer p) {
+		return io.github.huydangtruong.immortalcultivation.purgatory.Purgatory.involved(p);
 	}
 
 	private static String cooldownError(ServerPlayer p) {
@@ -433,7 +441,7 @@ public final class Warp {
 		}
 		List<Row> players = new ArrayList<>();
 		for (ServerPlayer o : server.getPlayerList().getPlayers()) {
-			if (o != p && o.isAlive()) {
+			if (o != p && o.isAlive() && !inPurgatory(o)) { // D296: players in Purgatory are not listed
 				players.add(new Row(o.getUUID().toString(), o.getGameProfile().name(),
 					WarpNaming.coordinates(o.getBlockX(), o.getBlockY(), o.getBlockZ(), o.level().dimension().identifier().toString()),
 					WarpColor.rgb(o.getUUID())));
