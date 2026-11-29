@@ -52,7 +52,7 @@ public final class LayeredHeartsHud {
 			}
 			g.pose().pushMatrix();
 			g.pose().translate(0, HealthBarRules.armorShift(p.getMaxHealth(), Mth.ceil(p.getHealth()), Mth.ceil(p.getAbsorptionAmount()))
-				- (HealthBarRules.BAR_HEIGHT - 7) / 2 * 2); // D293: the taller bar grows up and down, lift the armour clear of it
+				- (HealthBarRules.BAR_HEIGHT - 7) / 2); // D293: the taller bar grows up, lift the armour by as much to keep the gap
 			vanilla.extractRenderState(g, delta);
 			g.pose().popMatrix();
 		});
@@ -107,10 +107,14 @@ public final class LayeredHeartsHud {
 			r.fill(g, bx + 1, bx + 1 + gold, by + 1, by + 1 + HealthBarRules.ABSORPTION_ROWS, HealthBarRules.ABSORPTION_COLOR);
 		}
 		r.outline(g, 0xFF202020);
-		// D293: "current / max" centred in the bar.
+		// D293: "current / max" centred in the bar, half-size font (8 -> 4 px tall).
 		var font = Minecraft.getInstance().font;
 		String label = health + " / " + Mth.ceil(max);
-		g.text(font, label, bx + (w - font.width(label)) / 2, by + (h - 8) / 2 + 1, 0xFFFFFFFF, true);
+		g.pose().pushMatrix();
+		g.pose().translate(bx + w / 2f, by + (h - 4) / 2f);
+		g.pose().scale(HealthBarRules.TEXT_SCALE, HealthBarRules.TEXT_SCALE);
+		g.text(font, label, -font.width(label) / 2, 0, 0xFFFFFFFF, true);
+		g.pose().popMatrix();
 	}
 
 	/** D204: the bar's rounded shape (corner radius 2 px): fills are clipped to it and the outline follows it. */

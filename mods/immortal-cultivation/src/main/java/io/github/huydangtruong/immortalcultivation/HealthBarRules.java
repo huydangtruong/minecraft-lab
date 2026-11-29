@@ -11,7 +11,9 @@ public final class HealthBarRules {
 	/** Same as the armour bar: 9 steps of 8 plus one 9 px icon. */
 	public static final int WIDTH = 9 * 8 + 9;
 	public static final int BAR_WIDTH = WIDTH - ICON - GAP;
-	public static final int BAR_HEIGHT = 11; // D293: 4 px taller than the heart row, room for the "current / max" text
+	public static final int BAR_HEIGHT = 9; // D293: 2 px taller than before, room for the small "current / max" text
+	/** D293: the health text is drawn at half size (font 8 px -> 4 px). */
+	public static final float TEXT_SCALE = 0.5f;
 	/** Pixels of the absorption strip, drawn along the top inside of the bar. */
 	public static final int ABSORPTION_ROWS = 2;
 	/** Bar colours (ARGB) per layer: the main colour of each heart sprite (tools/make_heart_sprites.py). */
