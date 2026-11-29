@@ -18,4 +18,7 @@ public interface ContainerScreenAccess {
 
 	@Accessor("imageWidth")
 	int permahearts$imageWidth();
+
+	@Accessor("imageHeight")
+	int permahearts$imageHeight();
 }

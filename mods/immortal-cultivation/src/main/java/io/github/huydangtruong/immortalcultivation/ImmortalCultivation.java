@@ -90,6 +90,7 @@ public class ImmortalCultivation implements ModInitializer {
 		// D217: Notes disabled
 		// io.github.huydangtruong.immortalcultivation.notes.NotesNet.register(); // P-042: Notes panel
 		io.github.huydangtruong.immortalcultivation.trash.TrashNet.register(); // D217: trash slot
+		io.github.huydangtruong.immortalcultivation.sort.SortNet.register(); // D294: Sort button
 		io.github.huydangtruong.immortalcultivation.quit.QuitNet.register(); // D218: /quit
 		io.github.huydangtruong.immortalcultivation.quit.Quit.register();
 		io.github.huydangtruong.immortalcultivation.admin.AdminNetworking.register(); // P-060: /admin panel

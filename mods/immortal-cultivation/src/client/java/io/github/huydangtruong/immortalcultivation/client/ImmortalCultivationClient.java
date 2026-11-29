@@ -22,6 +22,7 @@ public class ImmortalCultivationClient implements ClientModInitializer {
 		MenuScreens.register(io.github.huydangtruong.immortalcultivation.reward.RewardBoxes.MENU, RewardBoxScreen::new); // P-027
 		MenuScreens.register(io.github.huydangtruong.immortalcultivation.technique.grasp.GraspEquipMenu.TYPE, GraspEquipScreen::new); // D244
 		StatsPanel.register();
+		SortButtons.register(); // D294
 		LayeredHeartsHud.register();
 		GodSlayerWarningHud.register();
 		GodSlayerBlindHud.register();
